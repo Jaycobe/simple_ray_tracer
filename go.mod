@@ -2,7 +2,10 @@ module go-raytracer
 
 go 1.27.0
 
-require github.com/wailsapp/wails/v2 v2.15.0
+require (
+	github.com/sirupsen/logrus v1.10.2
+	github.com/wailsapp/wails/v2 v2.15.0
+)
 
 require (
 	git.sr.ht/~jackmordaunt/go-toast/v2 v2.0.3 // indirect

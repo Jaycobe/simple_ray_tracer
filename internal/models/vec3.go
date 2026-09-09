@@ -1,6 +1,10 @@
 package models
 
-import "math"
+import (
+	"math"
+
+	"github.com/sirupsen/logrus"
+)
 
 type Vec3 struct {
 	X, Y, Z float64
@@ -30,8 +34,33 @@ func (v Vec3) Mult(o Vec3) Vec3 {
 	}
 }
 
+func (v Vec3) Scale(k float64) Vec3 {
+	return Vec3{
+		X: v.X * k,
+		Y: v.Y * k,
+		Z: v.Z * k,
+	}
+}
+
+func (v Vec3) Normalize() Vec3 {
+	length := v.Length()
+	if length == 0 {
+		logrus.Panic("Cannot normalize empty vec3")
+	}
+
+	return Vec3{
+		X: v.X / length,
+		Y: v.Y / length,
+		Z: v.Z / length,
+	}
+}
+
+func (v Vec3) LengthSquared() float64 {
+	return v.X*v.X + v.Y*v.Y + v.Z*v.Z
+}
+
 func (v Vec3) Length() float64 {
-	return math.Sqrt(math.Pow(v.X, 2) + math.Pow(v.Y, 2) + math.Pow(v.Z, 2))
+	return math.Sqrt(v.LengthSquared())
 }
 
 func (v Vec3) Dot(o Vec3) float64 {
