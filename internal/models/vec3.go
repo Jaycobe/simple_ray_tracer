@@ -26,6 +26,14 @@ func (v Vec3) Sub(o Vec3) Vec3 {
 	}
 }
 
+func (v Vec3) Neg() Vec3 {
+	return Vec3{
+		X: -v.X,
+		Y: -v.Y,
+		Z: -v.Z,
+	}
+}
+
 func (v Vec3) Mult(o Vec3) Vec3 {
 	return Vec3{
 		X: v.X * o.X,
