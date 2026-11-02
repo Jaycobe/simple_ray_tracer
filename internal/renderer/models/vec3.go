@@ -2,8 +2,6 @@ package models
 
 import (
 	"math"
-
-	"github.com/sirupsen/logrus"
 )
 
 type Vec3 struct {
@@ -53,7 +51,7 @@ func (v Vec3) Scale(k float64) Vec3 {
 func (v Vec3) Normalize() Vec3 {
 	length := v.Length()
 	if length == 0 {
-		logrus.Panic("Cannot normalize empty vec3")
+		panic("cannot normalize empty vec3")
 	}
 
 	return Vec3{
