@@ -39,7 +39,19 @@ func NewCamera(width, height float64) *Camera {
 }
 
 func (c *Camera) GetRayAt(x, y int) Ray {
-	u := float64(x) / (c.width - 1)
-	v := (c.height - 1 - float64(y)) / (c.height - 1)
+	// Sample pixel centers. Image rows start at the top, world Y points up.
+	u := (float64(x) + 0.5) / c.width
+	v := 1 - (float64(y)+0.5)/c.height
+	point := c.lowerLeftCorner.Add(c.horizontal.Scale(u)).Add(c.vertical.Scale(v))
+	return Ray{Origin: c.origin, Direction: point.Sub(c.origin).Normalize()}
+}
 
+// Project maps a point in front of the camera to pixel coordinates and inverse depth.
+// Integer pixel coordinates denote centers, matching GetRayAt.
+func (c *Camera) Project(point Vec3) (x, y, invZ float64) {
+	p := point.Sub(c.origin)
+	invZ = -1 / p.Z
+	scale := cameraFocalLengthDefaultValue * invZ
+	return (p.X*scale/c.horizontal.X+0.5)*c.width - 0.5,
+		(0.5-p.Y*scale/c.vertical.Y)*c.height - 0.5, invZ
 }
