@@ -63,3 +63,11 @@ func TestMode(t *testing.T) {
 		t.Fatal("accepted unknown mode")
 	}
 }
+
+func TestInvalidDevice(t *testing.T) {
+	for _, args := range [][]string{{"--device", "unknown"}, {"--device", "gpu", "--mode", "lightweight"}} {
+		if err := run(args, io.Discard); err == nil {
+			t.Errorf("accepted %v", args)
+		}
+	}
+}

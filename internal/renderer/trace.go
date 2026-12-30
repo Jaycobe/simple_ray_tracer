@@ -47,11 +47,8 @@ func channel(linear float64) uint8 {
 
 // RayTrace renders the fixed scene. Depth counts additional mirror bounces.
 func RayTrace(width, height, depth int) (*image.RGBA, error) {
-	if err := validateSize(width, height); err != nil {
+	if err := validateTrace(width, height, depth); err != nil {
 		return nil, err
-	}
-	if depth < 0 || depth > 16 {
-		return nil, fmt.Errorf("depth must be between 0 and 16")
 	}
 	img := image.NewRGBA(image.Rect(0, 0, width, height))
 	camera := models.NewCamera(float64(width*2), float64(height*2))
@@ -104,4 +101,14 @@ func parallelRows(height int, draw func(int)) {
 	}
 	close(rows)
 	wg.Wait()
+}
+
+func validateTrace(width, height, depth int) error {
+	if err := validateSize(width, height); err != nil {
+		return err
+	}
+	if depth < 0 || depth > 16 {
+		return fmt.Errorf("depth must be between 0 and 16")
+	}
+	return nil
 }

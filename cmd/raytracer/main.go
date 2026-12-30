@@ -17,6 +17,7 @@ func run(args []string, log io.Writer) error {
 	flags.SetOutput(log)
 	width := flags.Int("width", 1280, "image width in pixels")
 	height := flags.Int("height", 720, "image height in pixels")
+	device := flags.String("device", "cpu", "execution device: cpu or gpu (ROCm HIP, raytrace only)")
 	mode := flags.String("mode", "raytrace", "renderer: raytrace or lightweight")
 	depth := flags.Int("depth", 3, "reflection bounces (0-16, raytrace only)")
 	output := flags.String("output", "render.png", "output PNG path")
@@ -29,15 +30,25 @@ func run(args []string, log io.Writer) error {
 	if *output == "" {
 		return errors.New("output path is empty")
 	}
+	if *device != "cpu" && *device != "gpu" {
+		return fmt.Errorf("unknown device %q: choose cpu or gpu", *device)
+	}
 	start := time.Now()
 	var img *image.RGBA
 	var err error
 	label := *mode
 	switch *mode {
 	case "raytrace":
-		img, err = renderer.RayTrace(*width, *height, *depth)
-		label = fmt.Sprintf("raytrace, depth %d", *depth)
+		render := renderer.RayTrace
+		if *device == "gpu" {
+			render = renderer.RayTraceHIP
+		}
+		img, err = render(*width, *height, *depth)
+		label = fmt.Sprintf("raytrace, %s, depth %d", *device, *depth)
 	case "lightweight":
+		if *device != "cpu" {
+			return errors.New("lightweight supports only --device cpu")
+		}
 		img, err = renderer.Lightweight(*width, *height)
 	default:
 		return fmt.Errorf("unknown mode %q: choose raytrace or lightweight", *mode)
